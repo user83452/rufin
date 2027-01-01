@@ -3447,11 +3447,7 @@ pub(crate) fn delete_current_track_permanently(shell: &Rc<Shell>) -> bool {
         return false;
     }
     let payload = MediaDragSource::media_uris([entry.track.media_uri.clone()]);
-    crate::menus::media_menus::confirm_delete(
-        shell,
-        shell.chrome.window.upcast_ref::<gtk::Widget>(),
-        payload,
-    );
+    crate::menus::media_menus::delete_permanently(shell, payload);
     true
 }
 
