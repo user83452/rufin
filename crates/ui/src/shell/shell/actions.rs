@@ -29,12 +29,6 @@ pub(crate) fn connect_shell_actions(shell: &Rc<Shell>) {
 }
 
 pub(crate) fn install_window_actions(shell: &Rc<Shell>) {
-    let delete_shell = Rc::clone(shell);
-    add_window_action(shell, "delete-current-track-permanently", move || {
-        let focus = GtkWindowExt::focus(&delete_shell.chrome.window);
-        delete_shell.delete_current_track_permanently_shortcut(focus.as_ref());
-    });
-
     add_window_action(shell, "listening-overview", {
         let shell = Rc::clone(shell);
         move || shell.open_activity(None, None)

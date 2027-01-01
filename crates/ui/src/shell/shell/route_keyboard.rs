@@ -78,6 +78,13 @@ impl Shell {
                 return glib::Propagation::Proceed;
             }
             let pressed = super::shortcuts::pressed_action(&shell, key, state);
+            if pressed
+                .as_ref()
+                .is_some_and(|(action, _)| *action == ShortcutAction::DeleteCurrentTrackPermanently)
+                && shell.delete_current_track_permanently_shortcut(current_focus.as_ref())
+            {
+                return glib::Propagation::Stop;
+            }
             let selection_available = (shell.route_keyboard_available()
                 || shell.queue_selection_focused(current_focus.as_ref()))
                 && !focus_blocks_selection_shortcut(current_focus.as_ref());
