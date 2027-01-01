@@ -242,7 +242,7 @@ impl Shell {
     ) -> bool {
         if self.activity.borrow().is_some()
             || self.transient_route_input_active()
-            || focus.is_some_and(focus_blocks_selection_shortcut)
+            || focus_blocks_selection_shortcut(focus)
             || focus.is_some_and(|focus| self.chrome.topbar.contains_search_focus(focus))
         {
             return false;
