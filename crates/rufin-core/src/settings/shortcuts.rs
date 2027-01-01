@@ -163,6 +163,7 @@ shortcut_actions! {
     SelectionAddToPlaylist = "selection-add-to-playlist", "Add selection to playlist", QueueAndSelection, Everywhere, global: false, other: "", mac: "";
     SelectionDownload = "selection-download", "Download selection", QueueAndSelection, Everywhere, global: false, other: "", mac: "";
     SelectionRemove = "selection-remove", "Remove selection", QueueAndSelection, Everywhere, global: false, other: "Delete", mac: "BackSpace";
+    DeleteCurrentTrackPermanently = "delete-current-track-permanently", "Delete playing track permanently", QueueAndSelection, Everywhere, global: false, other: "Shift+Delete", mac: "Shift+BackSpace";
     ClearQueue = "clear-queue", "Clear queue", QueueAndSelection, Everywhere, global: false, other: "", mac: "";
     PlayMix = "play-mix", "Play a mix", QueueAndSelection, Everywhere, global: false, other: "", mac: "";
     PlayMixNext = "play-mix-next", "Play a mix next", QueueAndSelection, Everywhere, global: false, other: "", mac: "";

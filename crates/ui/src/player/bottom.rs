@@ -23,6 +23,7 @@ use playback::{
     RemoteOutputProtocol, TransportStatus,
 };
 use std::time::Duration;
+use std::time::Instant;
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
@@ -109,6 +110,7 @@ pub const BOTTOM_PLAYER_CONTROLS_MIN_WIDTH: i32 =
 const BOTTOM_PLAYER_PROGRESS_CENTER_PERCENT: i32 = 95;
 const BOTTOM_PLAYER_LAYOUT_COLUMNS: i32 = 3;
 pub const VOLUME_PERSIST_DELAY: Duration = Duration::from_millis(250);
+const PERMANENT_DELETE_SHORTCUT_REPEAT_DELAY: Duration = Duration::from_millis(500);
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum BottomPlayerLayout {
@@ -3430,6 +3432,36 @@ pub(super) fn present_current_track_context_menu(
 fn current_entry(shell: &Shell) -> Option<Arc<library::QueueRow>> {
     let playback = shell.player_ui.selected_playback()?;
     Some(Arc::clone(&playback.transport.current.as_ref()?.row))
+}
+
+pub(crate) fn delete_current_track_permanently(shell: &Rc<Shell>) -> bool {
+    let Some(entry) = current_entry(shell) else {
+        return false;
+    };
+    let row = library::Row::Track(entry.track.clone().into());
+    if !rufin_core::menu::menu(
+        &shell.products.source,
+        &shell.settings.current.borrow(),
+        &row,
+    )
+    .delete_permanently
+    {
+        return false;
+    }
+    let now = Instant::now();
+    if shell
+        .permanent_delete_shortcut_last_accepted
+        .get()
+        .is_some_and(|last_accepted| {
+            now.duration_since(last_accepted) < PERMANENT_DELETE_SHORTCUT_REPEAT_DELAY
+        })
+    {
+        return false;
+    }
+    shell.permanent_delete_shortcut_last_accepted.set(Some(now));
+    let payload = MediaDragSource::media_uris([entry.track.media_uri.clone()]);
+    crate::menus::media_menus::delete_permanently(shell, payload);
+    true
 }
 
 /// The next button in a room the listener does not control: a vote to skip, counted on a

@@ -14,8 +14,7 @@ use super::Shell;
 
 pub(crate) const PLATFORM: KeyPlatform = KeyPlatform::current();
 
-/// The GTK action `action` runs; none for the ones the key handler runs on the focused
-/// selection, and the playlist editor's moves.
+/// The GTK action `action` runs; none for actions the key handler runs directly.
 pub(crate) fn gtk_action(action: ShortcutAction) -> Option<String> {
     use ShortcutAction as A;
     Some(match action {
@@ -28,7 +27,7 @@ pub(crate) fn gtk_action(action: ShortcutAction) -> Option<String> {
         | A::SelectionEditMetadata
         | A::SelectionAddToPlaylist
         | A::SelectionDownload
-        | A::SelectionRemove
+        | A::DeleteCurrentTrackPermanently
         | A::PlaylistMoveUp
         | A::PlaylistMoveDown
         | A::PlaylistMoveStart

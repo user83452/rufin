@@ -78,6 +78,13 @@ impl Shell {
                 return glib::Propagation::Proceed;
             }
             let pressed = super::shortcuts::pressed_action(&shell, key, state);
+            if pressed
+                .as_ref()
+                .is_some_and(|(action, _)| *action == ShortcutAction::DeleteCurrentTrackPermanently)
+                && shell.delete_current_track_permanently_shortcut(current_focus.as_ref())
+            {
+                return glib::Propagation::Stop;
+            }
             let selection_available = (shell.route_keyboard_available()
                 || shell.queue_selection_focused(current_focus.as_ref()))
                 && !focus_blocks_selection_shortcut(current_focus.as_ref());
@@ -163,8 +170,9 @@ impl Shell {
         shortcut: SelectionShortcut,
         focus: Option<&gtk::Widget>,
     ) -> bool {
-        if matches!(shortcut, SelectionShortcut::Delete) {
-            return self.remove_focused_selection(focus);
+        match shortcut {
+            SelectionShortcut::Delete => return self.remove_focused_selection(focus),
+            _ => {}
         }
         if self.queue_selection_focused(focus) {
             let Some(queue) = self.player_ui.selected_queue() else {
@@ -233,6 +241,20 @@ impl Shell {
             SelectionShortcut::Delete => unreachable!(),
         }
         true
+    }
+
+    pub(crate) fn delete_current_track_permanently_shortcut(
+        self: &Rc<Self>,
+        focus: Option<&gtk::Widget>,
+    ) -> bool {
+        if self.activity.borrow().is_some()
+            || self.transient_route_input_active()
+            || focus_blocks_selection_shortcut(focus)
+            || focus.is_some_and(|focus| self.chrome.topbar.contains_search_focus(focus))
+        {
+            return false;
+        }
+        crate::player::bottom::delete_current_track_permanently(self)
     }
 
     fn remove_focused_selection(self: &Rc<Self>, focus: Option<&gtk::Widget>) -> bool {

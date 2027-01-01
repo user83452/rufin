@@ -1205,7 +1205,7 @@ fn append_download_actions(
 }
 
 /// Asks before Delete permanently, then deletes the files of the tracks of `payload`.
-fn confirm_delete(shell: &Rc<Shell>, target: &gtk::Widget, payload: MediaDragSource) {
+pub(crate) fn confirm_delete(shell: &Rc<Shell>, target: &gtk::Widget, payload: MediaDragSource) {
     let tr = |text| localization::tr(text);
     let dialog = adw::AlertDialog::builder()
         .heading(tr(msgid("Delete Permanently?")))
@@ -1220,26 +1220,30 @@ fn confirm_delete(shell: &Rc<Shell>, target: &gtk::Widget, payload: MediaDragSou
     dialog.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
     let shell = Rc::clone(shell);
     dialog.connect_response(Some("delete"), move |_, _| {
-        let payload = payload.clone();
-        let source = shell.products.source.clone();
-        let task = shell.products.runtime.spawn(async move {
-            let selection = payload
-                .track_selection(&source, rufin_core::view::SelectionScope::Downloads)
-                .await?;
-            let reply = source.delete_selection(selection);
-            reply.recv().await.map_err(|error| error.to_string())?
-        });
-        let shell = Rc::clone(&shell);
-        glib::spawn_future_local(async move {
-            let error = match task.await {
-                Ok(Ok(())) => return,
-                Ok(Err(error)) => error,
-                Err(error) => error.to_string(),
-            };
-            shell.control_feedback.show_feedback_toast(error);
-        });
+        delete_permanently(&shell, payload.clone());
     });
     dialog.present(Some(target));
+}
+
+/// Deletes the files of the tracks in `payload`, reporting any failure in the app.
+pub(crate) fn delete_permanently(shell: &Rc<Shell>, payload: MediaDragSource) {
+    let source = shell.products.source.clone();
+    let task = shell.products.runtime.spawn(async move {
+        let selection = payload
+            .track_selection(&source, rufin_core::view::SelectionScope::Downloads)
+            .await?;
+        let reply = source.delete_selection(selection);
+        reply.recv().await.map_err(|error| error.to_string())?
+    });
+    let shell = Rc::clone(shell);
+    glib::spawn_future_local(async move {
+        let error = match task.await {
+            Ok(Ok(())) => return,
+            Ok(Err(error)) => error,
+            Err(error) => error.to_string(),
+        };
+        shell.control_feedback.show_feedback_toast(error);
+    });
 }
 
 /// The menu of a Quick mix entry, as core's Quick mix `menu` offers it: `play` plays it,
