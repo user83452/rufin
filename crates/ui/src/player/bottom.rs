@@ -3432,6 +3432,29 @@ fn current_entry(shell: &Shell) -> Option<Arc<library::QueueRow>> {
     Some(Arc::clone(&playback.transport.current.as_ref()?.row))
 }
 
+pub(crate) fn delete_current_track_permanently(shell: &Rc<Shell>) -> bool {
+    let Some(entry) = current_entry(shell) else {
+        return false;
+    };
+    let row = library::Row::Track(entry.track.clone().into());
+    if !rufin_core::menu::menu(
+        &shell.products.source,
+        &shell.settings.current.borrow(),
+        &row,
+    )
+    .delete_permanently
+    {
+        return false;
+    }
+    let payload = MediaDragSource::media_uris([entry.track.media_uri.clone()]);
+    crate::menus::media_menus::confirm_delete(
+        shell,
+        shell.chrome.window.upcast_ref::<gtk::Widget>(),
+        payload,
+    );
+    true
+}
+
 /// The next button in a room the listener does not control: a vote to skip, counted on a
 /// badge over its icon. Outside such a room it is Next again.
 fn show_skip_vote(button: &gtk::Button, room: Option<&rufin_core::room::RoomView>) {
