@@ -9,6 +9,7 @@ pub(crate) mod navigation;
 mod topbar;
 use std::cell::Cell;
 use std::rc::Rc;
+use std::time::Instant;
 
 use crate::shell::player::desktop::DesktopState;
 
@@ -43,6 +44,7 @@ pub(crate) struct Shell {
         std::cell::RefCell<Vec<gtk::glib::WeakRef<crate::widgets::view_model::RowList>>>,
     /// The playlist whose page edits it once it opens.
     pub(crate) playlist_edit_request: Cell<Option<library::PlaylistKey>>,
+    pub(crate) permanent_delete_shortcut_last_accepted: Cell<Option<Instant>>,
     activity: std::cell::RefCell<Option<Rc<activity::ActivityView>>>,
     pub(crate) quitting: Rc<Cell<bool>>,
     pub(crate) storage_reset: crate::shell::application::StorageResetResult,

@@ -379,6 +379,7 @@ pub async fn build(
             ),
             shown_rows: Default::default(),
             playlist_edit_request: Default::default(),
+            permanent_delete_shortcut_last_accepted: Cell::new(None),
             web_controller,
             quitting,
             storage_reset,
