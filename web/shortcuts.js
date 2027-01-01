@@ -61,6 +61,10 @@ const ACTIONS = {
     const media = selected();
     if (media && shown.writable === "true" && !editingTracks() && opened.route?.PlaylistDetail) return removeEntries(opened.route.PlaylistDetail, shown.name, media);
   },
+  "selection-delete-permanently": () => {
+    const media = selected();
+    if (media && JSON.parse(shown.selectionMenu).delete_permanently) return deleteAction(media)[1]();
+  },
   "clear-queue": click("clear-queue"),
   "playlist-move-up": () => moveEdited("up"),
   "playlist-move-down": () => moveEdited("down"),

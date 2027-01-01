@@ -1205,7 +1205,7 @@ fn append_download_actions(
 }
 
 /// Asks before Delete permanently, then deletes the files of the tracks of `payload`.
-fn confirm_delete(shell: &Rc<Shell>, target: &gtk::Widget, payload: MediaDragSource) {
+pub(crate) fn confirm_delete(shell: &Rc<Shell>, target: &gtk::Widget, payload: MediaDragSource) {
     let tr = |text| localization::tr(text);
     let dialog = adw::AlertDialog::builder()
         .heading(tr(msgid("Delete Permanently?")))

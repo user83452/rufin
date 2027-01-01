@@ -15,6 +15,7 @@ enum SelectionShortcut {
     Download,
     EditMetadata,
     Delete,
+    DeletePermanently,
 }
 
 impl SelectionShortcut {
@@ -26,6 +27,7 @@ impl SelectionShortcut {
             ShortcutAction::SelectionDownload => Self::Download,
             ShortcutAction::SelectionEditMetadata => Self::EditMetadata,
             ShortcutAction::SelectionRemove => Self::Delete,
+            ShortcutAction::SelectionDeletePermanently => Self::DeletePermanently,
             _ => return None,
         })
     }
@@ -163,8 +165,10 @@ impl Shell {
         shortcut: SelectionShortcut,
         focus: Option<&gtk::Widget>,
     ) -> bool {
-        if matches!(shortcut, SelectionShortcut::Delete) {
-            return self.remove_focused_selection(focus);
+        match shortcut {
+            SelectionShortcut::Delete => return self.remove_focused_selection(focus),
+            SelectionShortcut::DeletePermanently => return self.delete_focused_selection(focus),
+            _ => {}
         }
         if self.queue_selection_focused(focus) {
             let Some(queue) = self.player_ui.selected_queue() else {
@@ -188,7 +192,7 @@ impl Shell {
                     );
                 }
                 SelectionShortcut::Download | SelectionShortcut::EditMetadata => return false,
-                SelectionShortcut::Delete => unreachable!(),
+                SelectionShortcut::Delete | SelectionShortcut::DeletePermanently => unreachable!(),
             }
             return true;
         }
@@ -208,7 +212,7 @@ impl Shell {
                 SelectionShortcut::EditMetadata => {
                     crate::editors::metadata::present_track_metadata_dialog(self, selection.input)
                 }
-                SelectionShortcut::Delete => unreachable!(),
+                SelectionShortcut::Delete | SelectionShortcut::DeletePermanently => unreachable!(),
             }
             return true;
         }
@@ -230,8 +234,34 @@ impl Shell {
             SelectionShortcut::EditMetadata => {
                 crate::editors::metadata::present_track_metadata_dialog(self, selection.input)
             }
-            SelectionShortcut::Delete => unreachable!(),
+            SelectionShortcut::Delete | SelectionShortcut::DeletePermanently => unreachable!(),
         }
+        true
+    }
+
+    fn delete_focused_selection(self: &Rc<Self>, focus: Option<&gtk::Widget>) -> bool {
+        if self.queue_selection_focused(focus)
+            || !self
+                .settings
+                .current
+                .borrow()
+                .application
+                .allow_permanent_delete
+        {
+            return false;
+        }
+        let payload = self
+            .current_playlist_entry_selection_snapshot()
+            .map(MediaDragSource::playlist_entries)
+            .or_else(|| {
+                self.focused_track_selection(focus)
+                    .map(MediaDragSource::selection)
+            });
+        let Some(payload) = payload else {
+            return false;
+        };
+        let target: &gtk::Widget = focus.unwrap_or(self.chrome.window.upcast_ref());
+        crate::menus::media_menus::confirm_delete(self, target, payload);
         true
     }
 

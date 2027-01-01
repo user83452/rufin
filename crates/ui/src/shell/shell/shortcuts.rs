@@ -29,6 +29,7 @@ pub(crate) fn gtk_action(action: ShortcutAction) -> Option<String> {
         | A::SelectionAddToPlaylist
         | A::SelectionDownload
         | A::SelectionRemove
+        | A::SelectionDeletePermanently
         | A::PlaylistMoveUp
         | A::PlaylistMoveDown
         | A::PlaylistMoveStart
