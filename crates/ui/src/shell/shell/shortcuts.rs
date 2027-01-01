@@ -23,13 +23,13 @@ pub(crate) fn gtk_action(action: ShortcutAction) -> Option<String> {
         A::ShowShortcuts => "app.show-shortcuts".into(),
         A::Quit => "app.quit".into(),
         A::CloseWindow => "window.close".into(),
+        A::SelectionDeletePermanently => "win.selection-delete-permanently".into(),
         A::SelectionPlayNext
         | A::SelectionPlayLater
         | A::SelectionEditMetadata
         | A::SelectionAddToPlaylist
         | A::SelectionDownload
         | A::SelectionRemove
-        | A::SelectionDeletePermanently
         | A::PlaylistMoveUp
         | A::PlaylistMoveDown
         | A::PlaylistMoveStart

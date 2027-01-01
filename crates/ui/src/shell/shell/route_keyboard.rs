@@ -239,8 +239,11 @@ impl Shell {
         true
     }
 
-    fn delete_focused_selection(self: &Rc<Self>, focus: Option<&gtk::Widget>) -> bool {
-        if self.queue_selection_focused(focus)
+    pub(crate) fn delete_focused_selection(self: &Rc<Self>, focus: Option<&gtk::Widget>) -> bool {
+        if !self.route_keyboard_available()
+            || focus.is_some_and(focus_blocks_selection_shortcut)
+            || focus.is_some_and(|focus| self.chrome.topbar.contains_search_focus(focus))
+            || self.queue_selection_focused(focus)
             || !self
                 .settings
                 .current
